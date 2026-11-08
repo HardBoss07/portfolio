@@ -58,4 +58,43 @@
   .stagger-3 {
     transition-delay: 150ms;
   }
+
+  /* Project Tier Badges */
+  .badge-category {
+    @apply border-outline text-text-secondary text-label-mono bg-surface-container-high inline-block border px-3 py-1 text-[0.7rem] tracking-widest uppercase;
+  }
+
+  .badge-archive {
+    @apply border-accent-muted text-accent-muted text-label-mono inline-block border px-3 py-1 text-[0.7rem] tracking-widest uppercase;
+  }
+
+  /* Metrics Grid */
+  .metrics-grid {
+    @apply border-outline-variant bg-outline-variant grid grid-cols-2 gap-px border-2 md:grid-cols-4;
+    overflow: hidden;
+  }
+
+  .metric-cell {
+    @apply bg-surface-container flex flex-col gap-1 px-4 py-3;
+    min-width: 0;
+  }
+
+  .metric-label {
+    @apply text-text-secondary font-mono text-[0.65rem] leading-none tracking-widest uppercase;
+  }
+
+  .metric-value {
+    @apply text-text-primary font-mono text-sm leading-tight font-bold;
+    overflow-wrap: break-word;
+  }
+
+  /* Tier Section Headers */
+  .tier-section-label {
+    @apply text-text-primary font-headline text-lg font-extrabold tracking-wider uppercase md:text-xl;
+  }
+
+  /* Archive List Item */
+  .archive-list-item {
+    @apply border-outline-variant bg-surface-container/40 hover:bg-surface-container hover:border-primary ease-out-expo flex flex-col justify-between gap-4 border-2 p-5 transition-all duration-200 md:flex-row md:items-center;
+  }
 }

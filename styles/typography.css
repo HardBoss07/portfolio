@@ -41,45 +41,46 @@
   }
 }
 
-@layer utilities {
-  .text-wrap-balance {
-    text-wrap: balance;
-  }
+@utility text-wrap-balance {
+  text-wrap: balance;
+}
 
-  .text-headline-h1 {
-    font-size: clamp(3rem, 9vw, 5.5rem);
-    line-height: 0.95;
-    letter-spacing: -0.03em;
-    font-weight: 800;
-  }
+@utility text-headline-h1 {
+  font-size: clamp(3rem, 9vw, 5.5rem);
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+  font-weight: 800;
+}
 
-  .text-headline-h2 {
-    font-size: clamp(2rem, 6vw, 3.5rem);
-    line-height: 1.05;
-    letter-spacing: -0.02em;
-    font-weight: 800;
-  }
+@utility text-headline-h2 {
+  font-size: clamp(2rem, 6vw, 3.5rem);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  font-weight: 800;
+}
 
-  .text-body-lg {
-    font-size: 1.125rem;
-    line-height: 1.6;
-    font-weight: 400;
-  }
+@utility text-body-lg {
+  font-size: 1.125rem;
+  line-height: 1.6;
+  font-weight: 400;
+}
 
-  .text-body-md {
-    font-size: 1rem;
-    line-height: 1.5;
-    font-weight: 400;
-  }
+@utility text-body-md {
+  font-size: 1rem;
+  line-height: 1.5;
+  font-weight: 400;
+}
 
-  .text-label-mono {
-    @apply font-mono text-[0.875rem] leading-none font-medium tracking-[0.05em];
-  }
+@utility text-label-mono {
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  line-height: 1;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+}
 
-  /* Optical alignment helper */
-  .icon-align {
-    display: inline-flex;
-    align-items: center;
-    transform: translateY(-0.5px);
-  }
+@utility icon-align {
+  display: inline-flex;
+  align-items: center;
+  transform: translateY(-0.5px);
 }
