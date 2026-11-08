@@ -1,19 +1,10 @@
 import { getAllProjects } from '@/lib/projects';
 import ProjectCard from '@/components/project/ProjectCard';
 
-const FEATURED_SLUGS = [
-  'serverless-runner',
-  'shape-recognizer',
-  'wordle-bot',
-  'ts-client-portfolio',
-];
-
 export default async function Featured() {
   const allProjects = await getAllProjects();
 
-  const featuredProjects = FEATURED_SLUGS.map((slug) =>
-    allProjects.find((project) => project.slug === slug),
-  ).filter(Boolean);
+  const featuredProjects = allProjects.filter((project) => project.tier === 'flagship');
 
   if (featuredProjects.length === 0) return null;
 
@@ -25,19 +16,16 @@ export default async function Featured() {
         </div>
       </div>
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-        {featuredProjects.map((project) => {
-          if (!project) return null;
-
-          return (
-            <ProjectCard
-              key={project.slug}
-              title={project.title}
-              description={project.description}
-              lang={project.techStack || 'Unknown'}
-              link={project.slug}
-            />
-          );
-        })}
+        {featuredProjects.map((project) => (
+          <ProjectCard
+            key={project.slug}
+            title={project.title}
+            description={project.description}
+            lang={project.techStack || 'Unknown'}
+            link={project.slug}
+            metrics={project.metrics}
+          />
+        ))}
       </div>
     </section>
   );
