@@ -1,16 +1,18 @@
 ---
 title: Tic Tac Toe
 description: "A classic Tic Tac Toe game written in x86 Assembly to explore CPU architecture and low-level logic."
-intro: "I developed this Tic Tac Toe implementation in x86 Assembly to gain a deeper understanding of low-level CPU operations and memory management. The project evolved from a 16-bit DOS application using BIOS interrupts to a 64-bit Linux version leveraging modern system calls. Through this process, I mastered register-level logic, stack manipulation, and the intricacies of direct hardware interaction."
+intro: "This project implements Tic Tac Toe in two x86 Assembly targets: a 16-bit DOS version using BIOS interrupts for I/O, and a 64-bit Linux version using raw syscalls. Writing both versions side by side required working directly with registers, the call stack, and terminal control, with no standard library or runtime."
 repoLink: assembly-tic-tac-toe
 techStack: Assembly
 videoYoutubeId: astwYXRNOK8
 date: "2026-10-30"
+tier: archive
+category: "Systems & Tools"
 ---
 
 ## Dual-Architecture Implementation
 
-The project features two distinct versions: a 16-bit version designed for the **emu8086** emulator and a modern 64-bit version for Linux. The DOS version relies on **INT 10h** for video control and **INT 21h** for standard I/O, while the Linux version uses **SYSCALL** 1 (**sys_write**) and 0 (**sys_read**). This transition allowed me to compare legacy real-mode programming with contemporary protected-mode execution.
+The DOS version uses **INT 10h** for video control and **INT 21h** for character I/O. The Linux version replaces those with **SYSCALL** 1 (**sys_write**) and **SYSCALL** 0 (**sys_read**). Comparing the two showed the difference between 16-bit real-mode addressing and 64-bit protected-mode execution at the instruction level.
 
 ```x86asm
     INIT:         ; init all variables
@@ -35,7 +37,7 @@ The project features two distinct versions: a 16-bit version designed for the **
 
 ## Win Detection Logic
 
-The **CHECK** method is the heart of the game logic, evaluating the board state after every turn. It rigorously compares memory values across eight possible winning combinations (rows, columns, and diagonals). By using conditional jumps like **JNZ** (Jump if Not Zero), the program efficiently branches through validation steps, setting the **DONE** flag to 1 if a victory is detected.
+The **CHECK** routine evaluates all eight win conditions: three rows, three columns, and two diagonals. Each condition loads three board cell values into registers, compares them in sequence, and uses **JNZ** (Jump if Not Zero) to skip to the next condition on a mismatch. When all three cells match, the **DONE** flag is set to 1 and execution jumps to the board display routine.
 
 ```x86asm
 CHECK:                  ; 8 possible combinations
@@ -70,7 +72,7 @@ CHECK:                  ; 8 possible combinations
 
 ## Terminal UI and Input Validation
 
-To create a seamless user experience, I implemented custom rendering and validation routines. In the 64-bit version, I used **ANSI escape sequences** to clear the screen and position the cursor, mimicking a modern terminal UI. The **TAKEN** method ensures game integrity by preventing players from overwriting occupied cells, providing instant visual feedback before re-prompting for input.
+The 64-bit Linux version uses **ANSI escape sequences** to clear the screen and reposition the cursor before each redraw, producing a stable terminal UI without a curses library. The **TAKEN** routine catches attempts to overwrite an occupied cell, decrements the move counter, displays an error message via **INT 21h**, waits for a keypress, clears the message, and returns to the input prompt.
 
 ```x86asm
 TAKEN:
@@ -103,4 +105,4 @@ TAKEN:
 
 ## Low-Level Challenges
 
-One of the most significant challenges was handling **raw terminal mode** in Linux to capture single-character inputs without requiring the user to press Enter. This required manipulating the **termios** structure via **ioctl** system calls. Learning to manage the stack frame manually and understanding how 32-bit and 64-bit addresses are calculated in real-time was a pivotal moment in my development as a programmer.
+Capturing single-character input on Linux without requiring Enter required switching the terminal to raw mode by manipulating the **termios** structure via **ioctl** system calls. Managing the stack frame manually for each procedure call, and computing 64-bit address offsets by hand, was the core technical work of the Linux port.

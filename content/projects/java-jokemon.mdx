@@ -1,16 +1,18 @@
 ---
 title: Jokemon
 description: "A console-based 2D adventure game in Java, inspired by Pokémon with serializable game states and an extensible engine."
-intro: "I developed Jokemon to experiment with building a game engine from scratch using only the Java standard library and console-based rendering. This project features a tile-based world system, persistent game saves via serialization, and a modular architecture for managing entities like buildings and Jokemons. It served as a deep dive into object-oriented design patterns and the use of modern Java features to simplify complex game logic."
+intro: "Jokemon is a tile-based adventure game built on the Java standard library alone, with no external game engine. It renders through ANSI escape codes, persists the full game state via Java serialization, and runs on a tick-based loop that processes input and updates the world before each frame redraw."
 repoLink: JOKEMON-PROJECT
 techStack: Java
 hasImage: true
 date: "2026-10-30"
+tier: project
+category: "Systems & Tools"
 ---
 
 ## Persistent Game State Serialization
 
-To allow players to save and resume their progress, I implemented a comprehensive **GameState** serialization system. By implementing the **Serializable** interface, I could capture the entire world state, including player position, inventory, level, and the individual stats of all Jokemons, into a single binary file. This system ensures that complex object graphs are preserved accurately across different sessions, providing a seamless "Save/Load" experience in a traditionally stateless console environment.
+The **GameState** class implements **Serializable**, which lets the entire world snapshot, including player position, inventory, level, and each Jokemon's stats, be written to a single binary file. Loading restores the full object graph accurately, giving the game a complete save/load cycle without any third-party persistence library.
 
 ```java
 public class GameState implements Serializable {
@@ -39,7 +41,7 @@ public class GameState implements Serializable {
 
 ## Abstract Building Architecture
 
-The world is populated with various interactable structures, all derived from a central **Building** abstract class. This architecture uses polymorphism to manage different building types, such as Medical facilities, Shops, and Houses, while sharing common properties like grid coordinates and ASCII-based design templates. This modular approach makes it trivial to expand the world with new building types by simply extending the base class and overriding the interaction logic.
+World structures are modeled through a **Building** abstract base class, with concrete subclasses for Medical, Shop, and House types. Each subclass carries its grid coordinates, an entry flag, and a **char[][]** design array for ASCII rendering. Adding a new structure type requires extending the base class and overriding the interaction method, with no changes to the renderer or collision system.
 
 ```java
 public abstract class Building {
@@ -64,7 +66,7 @@ public abstract class Building {
 
 ## Modern Java: Pattern Matching for switch
 
-To handle the diverse interactions between players and world objects, I utilized **Java 21's pattern matching for switch**. This feature significantly reduces boilerplate by allowing for direct type-checking and extraction within the switch statement. This makes the code for generating building descriptions or handling collision events more readable and less error-prone compared to traditional **instanceof** chains.
+Interaction dispatch uses **Java 21 pattern matching for switch**, which eliminates explicit **instanceof** chains by combining type checking and binding in a single expression. This keeps the interaction code concise and prevents the need for unchecked casts when different building subtypes return different descriptions.
 
 ```java
 public String getBuildingDescription(Building building) {
@@ -80,4 +82,4 @@ public String getBuildingDescription(Building building) {
 
 ## Console Engine and ANSI Rendering
 
-The rendering engine uses **ANSI escape codes** to provide a 2D-like experience in a text-based terminal. By manipulating the cursor position and using specific color codes, I was able to draw a scrollable map and animated character sprites. The game loop operates on a tick-based system, processing user input from the keyboard and updating the world state before re-rendering the relevant sections of the console, ensuring a flicker-free gameplay experience.
+The rendering engine writes **ANSI escape codes** to stdout to position the cursor and apply color, producing a scrollable 2D map view in a plain terminal. The game loop runs on a fixed tick rate: read input, update world state, redraw only the changed sections of the console. Rendering only dirty regions keeps the output from flickering even on slower terminal emulators.

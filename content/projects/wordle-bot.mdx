@@ -1,17 +1,28 @@
 ---
 title: Wordle Bot
 description: "A high-performance Wordle CLI solver and game simulator implemented in Rust."
-intro: "I developed this high-performance Wordle tool to explore frequency-based heuristics and game theory in a CLI environment. The project includes a fully playable terminal version of the game and a sophisticated solver that uses weighted letter analysis and pattern filtering to identify the optimal next guess. It served as a practical application for Rust's string manipulation and collection handling."
+intro: "A CLI tool that plays and solves Wordle via frequency-based heuristics and constraint filtering. The solver maintains a live word pool of 12,000+ candidates, pruning it after each guess using a HashSet-backed filter engine that enforces correct positions, misplaced constraints, and forbidden characters. A simulation mode tests opening words against the entire dictionary to find statistically optimal starts such as CRANE and SLATE."
 repoLink: wordle-bot
 techStack: Rust
 downloadLink: wordle-bot/releases/latest
 downloadText: "To run the bot from your terminal (Command Prompt or PowerShell), navigate to the folder where you downloaded the file and type: wordle-bot.exe"
 date: "2026-10-30"
+tier: flagship
+category: "Systems & Tools"
+metrics:
+  - label: "Word pool"
+    value: "12,000+"
+  - label: "Filter speed"
+    value: "Microseconds"
+  - label: "Filter backend"
+    value: "HashSet"
+  - label: "Sim mode"
+    value: "Full dictionary"
 ---
 
 ## Iterative Solver Loop
 
-The heart of the solver is a state-driven loop that guides the user through the elimination process. It captures the user's guess and the corresponding feedback pattern, where **c** represents a correct position, **m** a misplaced letter, and **w** a wrong letter. By using **io::stdin** and **io::stdout**, I created a seamless interactive experience that updates the word pool in real-time based on the provided constraints.
+The solver runs a state-driven loop that guides the user through the elimination process. It captures each guess and a feedback pattern where **c** marks a correct position, **m** a misplaced letter, and **w** a wrong letter. Using **io::stdin** and **io::stdout**, the loop updates the word pool in real-time after each constraint is applied.
 
 ```rust
 // Step 1: Capture user guess
@@ -44,7 +55,7 @@ if pattern.len() != 5 || !pattern.chars().all(|c| "wmc".contains(c)) {
 
 ## Heuristic Filtering Engine
 
-The core filtering logic is implemented in the **filter.rs** module. It uses a series of predicate functions to prune the word list after each guess. The engine checks for strictly forbidden characters, enforces correct positions, and validates misplaced letter constraints using a **HashSet** for efficient lookups. This allows the solver to reduce a list of 12,000+ potential words down to just a handful of candidates in mere microseconds.
+The filtering logic lives in **filter.rs**. It chains predicate functions to prune the word list after each guess: a check for strictly forbidden characters, enforcement of correct positions, and misplaced-letter validation via a **HashSet** for O(1) membership lookups. This reduces a pool of 12,000+ words down to a handful of candidates in microseconds.
 
 ```rust
 fn matches_correct_positions(&self, chars: &[char]) -> bool {
@@ -61,7 +72,7 @@ fn matches_correct_positions(&self, chars: &[char]) -> bool {
 fn respects_misplaced_constraints(&self, chars: &[char]) -> bool {
     for (pos, letters) in &self.game.misplaced_letters {
         for &letter in letters {
-            // Letter cannot be at this position AND must be in the word
+            // Letter cannot be at this position AND must appear elsewhere in the word
             if chars[*pos] == letter || !chars.contains(&letter) {
                 return false;
             }
@@ -73,7 +84,7 @@ fn respects_misplaced_constraints(&self, chars: &[char]) -> bool {
 
 ## Terminal Rendering and ANSI Colors
 
-To provide a visual experience consistent with the original game, I implemented a terminal renderer that uses **ANSI escape codes**. The **print_summary** function displays the board with color-coded backgrounds, using green for correct, yellow for misplaced, and gray for incorrect letters. This ensures that the CLI version of the game is not only functional but also visually intuitive, complete with a dynamically updated virtual keyboard.
+The terminal renderer uses **ANSI escape codes** to produce color-coded output consistent with the original game: green for correct, yellow for misplaced, and gray for wrong letters. **print_summary** redraws the board and a dynamically updated virtual keyboard after each turn.
 
 ```rust
 fn print_summary(&self) {
@@ -97,4 +108,4 @@ fn print_summary(&self) {
 
 ## Strategy Simulation
 
-Beyond simple solving, the tool features a simulation engine that allows for testing different starting words against the entire dictionary. By analyzing the average number of guesses required to reach the target, I was able to identify high-performing opening words like **CRANE** or **SLATE**. This project provided valuable insights into **combinatorics**, **algorithmic efficiency**, and the power of Rust for CLI utility development.
+The simulation engine tests each starting word against the entire dictionary, recording the average guess count needed to reach the target. Analysis across the full word list identified **CRANE** and **SLATE** as high-performing openers based on letter frequency and positional coverage.

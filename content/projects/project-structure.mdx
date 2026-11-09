@@ -1,15 +1,17 @@
 ---
 title: Project Structure
 description: "A fast Rust-based CLI tool to generate and customize ASCII directory trees with git-awareness."
-intro: "I developed Project Structure to solve the common need for clear, visual project documentation. This high-performance CLI tool generates ASCII directory trees while respecting .gitignore rules, providing a clean overview of even the most complex codebases. By leveraging Rust's speed and powerful library ecosystem, I created a utility that is both highly customizable and significantly faster than traditional shell-based alternatives."
+intro: "Project Structure generates ASCII directory trees from the command line, respecting .gitignore rules so that build artifacts and dependency folders are excluded automatically. On large repositories it completes in under 50ms, and output can be written directly to a Markdown file for use in README documentation."
 repoLink: project-structure
 techStack: Rust
 date: "2026-10-30"
+tier: project
+category: "Systems & Tools"
 ---
 
 ## Modular CLI Architecture
 
-The tool is built with a highly modular architecture, separating the concerns of directory walking, tree building, and output rendering. I used the **clap** crate to implement a robust command-line interface with support for diverse flags, including hidden file visibility, depth limits, and custom sorting options. This design allows for easy extension, such as adding new output formats or filtering logic, without modifying the core recursive walker.
+The interface is defined with the **clap** crate using a derived **Parser** struct. Flags cover the common use cases: showing hidden files, capping recursion depth, and redirecting output to a Markdown file. Separating the CLI definition from the walker and renderer means each module can be tested and extended independently.
 
 ```rust
 #[derive(Parser, Clone)]
@@ -34,7 +36,7 @@ pub struct Cli {
 
 ## Git-Aware Directory Walking
 
-To ensure the generated trees are free of "bloat" like **target/** or **node_modules/**, the tool implements a git-aware directory walker. It parses **.gitignore** files in the root directory and applies these patterns in real-time as it traverses the file system. This logic is decoupled from the rendering stage, ensuring that the internal representation of the directory tree is accurate and concise before any ASCII characters are generated.
+The walker parses **.gitignore** at the root and applies those patterns during traversal, so directories like **target/** and **node_modules/** are excluded before any tree data is built. This keeps the internal node list accurate without requiring a post-processing filter step.
 
 ````rust
 fn main() -> Result<()> {
@@ -64,9 +66,8 @@ fn main() -> Result<()> {
 
 ## Custom Rendering Engine
 
-The ASCII rendering engine was custom-built to support different tree styles and symbols. It uses a recursive approach to calculate the necessary vertical bars and branch connectors, ensuring a clean visual hierarchy. By parameterizing the renderer, I made it easy to switch between standard ASCII and modern UTF-8 symbols, or even generate the structure as a formatted **Markdown code block**, which is ideal for inclusion in **README.md** files.
+The ASCII renderer is recursive, computing vertical bar connectors and branch prefixes as it descends the tree. It supports both standard ASCII characters and UTF-8 box-drawing symbols. The same renderer produces the Markdown-wrapped output when the **--output** flag is used, keeping formatting logic in one place.
 
 ## High-Performance Execution
 
-By choosing Rust, the tool achieves exceptional execution speed. Even when processing large repositories with tens of thousands of files, **Project Structure** can generate and render the tree in under **50ms**. The project taught me the importance of efficient file system access and the power of building small, focused utilities that do one thing exceptionally well.
-s
+Processing large repositories with tens of thousands of files completes in under **50ms**. The speed comes from Rust's zero-cost file system abstractions and the single-pass walker design, which avoids storing intermediate results beyond the node list needed for the tree build step.

@@ -1,18 +1,20 @@
 ---
 title: 1D & 2D Barcodes
 description: "A Next.js web application for generating and scanning various 1D and 2D barcode types."
-intro: "I developed this comprehensive barcode utility to master advanced Next.js features and browser-based hardware integration. The project allows users to generate a wide array of 1D and 2D codes, including QR, EAN-13, and Data Matrix, while providing a robust scanning interface that leverages the device's camera. It served as a practical exploration of modern TypeScript development and real-time image processing in the browser."
+intro: "This barcode utility covers two distinct use cases: generating print-ready codes from user input and scanning them live through a device camera. It targets mobile users primarily, using the MediaDevices API with a rear-camera preference and fallback logic for devices that do not support the environment facing mode."
 repoLink: barcode-reader
 techStack: TypeScript
 liveDemoLink: qr
 liveDemoText: You can try the web app yourself by clicking on the button. You will need to allow camera access on the reader. Note that camera performance can vary across different Android mobile browsers.
 videoYoutubeId: TzrhP36xslU
 date: "2026-10-30"
+tier: project
+category: "Fullstack Web"
 ---
 
 ## Dynamic Barcode Generation
 
-The generation engine uses the **bwip-js** library to render professional-grade barcodes directly onto a HTML5 **canvas**. I implemented a modular **BarCode** component that dynamically adjusts its rendering parameters based on the selected code type (**bcid**) and input value. This approach ensures that every generated code, whether it's a simple QR code or a complex Code 128, is perfectly scaled and follows international symbology standards.
+The generation side uses **bwip-js** to render directly onto an HTML5 **canvas** element. A **BarCode** component accepts the selected symbology (**bcid**) and input text, then re-renders via **useEffect** whenever either value changes. This covers the full range from simple QR codes to Code 128 and EAN-13, all following international symbology standards without additional configuration.
 
 ```typescript
 export default function BarCode({chosenOption, value, onRendered}: BarCodeProps) {
@@ -46,7 +48,7 @@ export default function BarCode({chosenOption, value, onRendered}: BarCodeProps)
 
 ## Real-time Camera Integration
 
-The scanning functionality leverages the **BrowserMultiFormatReader** from the **@zxing/library**. I implemented a resilient **getCameraStream** function that handles the complexities of mobile hardware, including requesting permissions and fallback logic for different camera lenses (e.g., forcing the **environment** facing mode). The reader processes the video feed in a continuous loop, identifying and decoding barcodes in real-time with high accuracy even in challenging lighting conditions.
+The scanner uses **BrowserMultiFormatReader** from **@zxing/library** to decode barcodes from a live video feed. The **getCameraStream** function requests the rear camera via `facingMode: { ideal: "environment" }` and falls back to any available camera if the constraint is rejected. This handles the variation in camera APIs across Android browsers without requiring separate code paths.
 
 ```typescript
 const getCameraStream = async () => {
@@ -80,8 +82,8 @@ const getCameraStream = async () => {
 
 ## Responsive Interface and UX
 
-To ensure a smooth experience across devices, I used **Tailwind CSS** for a mobile-first responsive design. The UI features a clean, focused layout that prioritizes the scanning viewport and the generated code. I also implemented robust error handling for common camera issues, such as **NotAllowedError** or **NotFoundError**, providing users with clear, actionable feedback when the application cannot access the required hardware.
+The layout is built with **Tailwind CSS** using a mobile-first approach. The scanning viewport and the generated code occupy most of the screen on small displays. Camera errors, including **NotAllowedError** and **NotFoundError**, surface as specific messages so users know whether the problem is a permission issue or missing hardware.
 
 ## Technical Challenges
 
-One of the biggest hurdles was ensuring high-quality scanning on diverse mobile devices. I solved this by implementing **ideal** and **relaxed** constraints for the media stream, allowing the app to scale down its requirements for older hardware without sacrificing quality for modern devices. This project significantly deepened my understanding of **Web APIs**, **real-time decoding algorithms**, and the intricacies of building hardware-dependent web applications.
+The main difficulty was consistent scanning quality across Android devices with differing camera capabilities. Using `ideal` constraints rather than `exact` lets the browser negotiate the best available resolution, which avoids hard failures on older hardware while still requesting high resolution from devices that support it.

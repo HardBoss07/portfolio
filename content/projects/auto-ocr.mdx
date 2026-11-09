@@ -1,16 +1,18 @@
 ---
 title: AutoOCR
 description: "A lightweight Windows tool for instant OCR from screenshots using Tesseract and Rust."
-intro: "I built AutoOCR to solve a common friction point in my workflow: extracting text from images or non-selectable UI elements. By combining the Tesseract OCR engine with a low-footprint Rust background service, I created a utility that triggers via a global hotkey, processes clipboard images, and returns the extracted text directly to the user's clipboard in milliseconds."
+intro: "AutoOCR solves a concrete workflow problem: extracting text from screenshots, error dialogs, or any non-selectable UI element. A Rust background service listens for a global hotkey, pulls an image from the clipboard, runs it through the Tesseract OCR engine, and writes the result back to the clipboard in under a second."
 repoLink: AutoOCR
 techStack: Rust
 downloadLink: AutoOCR/releases/latest
 date: "2026-10-30"
+tier: project
+category: "Systems & Tools"
 ---
 
 ## Multi-threaded Background Service
 
-To ensure the application remains responsive without impacting system performance, I implemented a multi-threaded architecture. A dedicated background thread, powered by the **device_query** crate, continuously monitors keyboard state for the **Shift + Alt + O** trigger. By using **thread::sleep** with a 50ms interval, I kept CPU usage below 0.1% while maintaining snappy hotkey detection.
+A dedicated background thread, powered by the **device_query** crate, continuously polls keyboard state for the **Shift + Alt + O** combination. The polling interval is set to 50ms via **thread::sleep**, which keeps CPU usage below 0.1% while still providing responsive hotkey detection. A 1000ms cooldown after each trigger prevents repeated firings from a held key.
 
 ```rust
 thread::spawn(move || {
@@ -49,7 +51,7 @@ thread::spawn(move || {
 
 ## Tesseract OCR Pipeline
 
-The core OCR logic leverages the **leptess** crate, a high-level wrapper for the **Tesseract** engine. The pipeline involves converting raw RGBA data from the clipboard (via **arboard**) into an RGB format compatible with Leptonica. I optimized this by using **Vec::with_capacity** to prevent reallocations and multi-language support (**eng+deu+hin+pol+rus**) to ensure high accuracy across different character sets.
+The OCR pipeline uses the **leptess** crate, a wrapper around the **Tesseract** engine. Clipboard image data arrives as raw RGBA bytes via **arboard** and must be converted to RGB before Leptonica can process it. **Vec::with_capacity** pre-allocates the output buffer to avoid per-chunk reallocations. The engine is initialized with five language packs (**eng+deu+hin+pol+rus**) to handle varied character sets without additional configuration.
 
 ```rust
 fn perform_ocr(img: &ImageData, path: &PathBuf) -> Option<String> {
@@ -79,7 +81,7 @@ fn perform_ocr(img: &ImageData, path: &PathBuf) -> Option<String> {
 
 ## System Tray Integration
 
-Instead of a traditional window, AutoOCR resides in the system tray to stay out of the user's way. I used the **tray-icon** crate to build a minimalist menu that allows users to quit the application or check the current version. This approach ensures the utility is always available without cluttering the taskbar, adhering to modern Windows utility design patterns.
+AutoOCR runs without a main window. The **tray-icon** crate provides a system tray icon with a minimal menu containing a quit action and version info. This keeps the process available at all times without occupying taskbar space.
 
 ```rust
 // Setup Tray Menu for background operation
@@ -99,4 +101,4 @@ let _tray_icon = TrayIconBuilder::new()
 
 ## Technical Impact
 
-By automating the "Screenshot -> Tesseract -> Clipboard" workflow, AutoOCR reduces a 30-second manual process to a 1-second background task. The use of Rust ensures memory safety and high performance, making it a reliable companion for daily productivity. The project also taught me about **Windows FFI**, **clipboard serialization**, and the complexities of distributing pre-compiled **Tesseract binaries** alongside a Rust executable.
+The full Screenshot-to-Clipboard pipeline completes in roughly 1 second, replacing a 30-second manual workflow of opening an OCR tool, loading an image, copying output, and closing it. Building this project required working with **Windows FFI** for clipboard access, understanding **clipboard image serialization**, and solving distribution challenges around bundling pre-compiled **Tesseract binaries** with the Rust executable.

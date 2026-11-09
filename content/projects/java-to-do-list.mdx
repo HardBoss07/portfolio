@@ -1,17 +1,19 @@
 ---
 title: To-Do List
 description: "A Java desktop application for task management with JSON-based persistence and custom UI."
-intro: "I developed this To-Do List application to manage daily tasks with a focus on ease of use and data persistence. The project features a custom JavaFX interface, a flexible task categorization system, and a robust JSON-based save mechanism. By implementing a full application lifecycle from user input to persistent storage, I explored the challenges of state management and UI responsiveness in a desktop environment."
+intro: "This To-Do List application stores tasks across categorized lists, persists the full object graph to a JSON file using the **org.json** library, and displays real-time completion percentages via **DecimalFormat**. The JavaFX interface uses a **ScrollPane** wrapping a **VBox** so the list grows dynamically without layout changes."
 repoLink: To-Do-List-Application
 techStack: ["Java", "CSS"]
 videoYoutubeId: MIE_N4qAD_s
 downloadLink: To-Do-List-Application/tree/master/out/artifacts/To_Do_List_jar
 date: "2026-10-30"
+tier: archive
+category: "Experiments"
 ---
 
 ## Dynamic Main View Architecture
 
-The application's core interface is built using a responsive **JavaFX** layout. I utilized a **VBox** to dynamically arrange task lists and a **ScrollPane** to ensure the UI remains navigable even with a large number of entries. The layout is further refined with custom **CSS** to provide a clean, modern aesthetic. I also implemented interactive popups for creating and deleting lists, ensuring a streamlined workflow for managing multiple task categories.
+The main view is constructed programmatically in the **start** method. A **ScrollPane** wraps the **VBox** that holds task list entries, with **setFitToWidth(true)** keeping items full-width and **setVbarPolicy(NEVER)** removing the scrollbar chrome. Popups for creating and deleting lists are launched as separate **Stage** instances, keeping the main window logic clean.
 
 ```java
 /* Main Application View Initialization */
@@ -45,7 +47,7 @@ public void start(Stage mainStage) {
 
 ## JSON-Based Persistence Layer
 
-To ensure user data is preserved between sessions, I implemented a robust save system using the **org.json** library. This layer serializes the entire **ToDoList** object graph, including task names, statuses, and categories, into a formatted JSON file. This approach provides a lightweight, human-readable data format that is easy to debug and extend, while also demonstrating the use of file I/O and JSON parsing in Java.
+The save system serializes the full **ToDoList** object graph, including task names, statuses, and categories, to a JSON array using **org.json**. Each **ToDoList** implements a **toJSON()** method that returns a **JSONObject**, and a static **fromJSON()** factory for deserialization. The file is written with 2-space indentation so it is human-readable and easy to inspect directly.
 
 ```java
 public void saveData(List<ToDoList> list) {
@@ -77,7 +79,7 @@ public List<ToDoList> loadData() {
 
 ## Task Management and Sorting Logic
 
-The **ToDoList** class encapsulates the core business logic, including task addition, deletion, and automated sorting. I implemented a completion tracking system that uses **DecimalFormat** to calculate and display the progress of each list in real-time. The sorting engine allows tasks to be organized by status or category, ensuring that users can easily prioritize their workload. This state-driven logic ensures the UI always accurately reflects the underlying data model.
+The **ToDoList** class tracks completed tasks in a separate list and uses **DecimalFormat** to format the completion ratio as a percentage with one decimal place. Sorting is delegated to a **SortTasks** helper that accepts the active **sortingOptions** value and returns a reordered display list, keeping the sort strategy decoupled from the data model.
 
 ```java
 public void updateCompletionPercentage() {
@@ -104,4 +106,4 @@ public void sortList() {
 
 ## Technical Implementation Summary
 
-By combining **JavaFX** for the presentation layer with a **JSON** persistence engine, I created a functional and reliable productivity tool. The project highlighted the importance of clear **Model-View** separation and taught me how to handle complex data structures in Java. Future improvements could include multi-threaded background saving and a more advanced notification system for task deadlines.
+Combining **JavaFX** for the presentation layer with the **org.json** persistence engine produced a functional desktop tool. The main areas explored were Model-View separation, managing complex Java data structures across serialization boundaries, and keeping the UI synchronized with the underlying task state on every user action.

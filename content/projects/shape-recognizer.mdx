@@ -1,18 +1,29 @@
 ---
 title: Shape Recognizer
 description: "A lightweight neural network engine built from scratch in Rust, featuring parallel batch training with Rayon and compressed binary weight persistence."
-intro: "I built this shape-recognizing neural network from scratch in Rust to gain a deep, foundational understanding of machine learning algorithms without relying on external deep learning frameworks. The project features a custom forward and backpropagation pipeline, parallelized batch training using Rayon to maximize multi-core execution, and Gzip-compressed binary serialization for ultra-fast model loading and compact storage."
+intro: "A two-layer feedforward neural network written entirely in Rust, with no external ML frameworks. Forward pass, backpropagation, and gradient descent are implemented manually. Batch training is parallelized using Rayon's par_iter with a map-reduce accumulation pattern, and trained weights are persisted as Gzip-compressed little-endian binary files for fast boot times. Pre-trained on 6 million generated shapes."
 repoLink: rust-neural-network
 techStack: Rust
 downloadLink: rust-neural-network/releases/latest
-downloadText: If you want to try this app out for yourself, click on the download button and install rust-neural-network.rar from GitHub, extract the .rar file and run the rust-neural-network executable. It comes pretrained on a generated 6 Million shapes. If you want to train it yourself, delete the weights1_v6.bin.gz and weights2_v6.bin.gz files.
+downloadText: Click the download button and install rust-neural-network.rar from GitHub, extract the .rar file, and run the rust-neural-network executable. It ships pre-trained on 6 million generated shapes. To retrain from scratch, delete the weights1_v6.bin.gz and weights2_v6.bin.gz files.
 videoYoutubeId: SzkiV0GJtIs
 date: "2026-10-30"
+tier: flagship
+category: "Systems & Tools"
+metrics:
+  - label: "Training data"
+    value: "6M shapes"
+  - label: "Parallelism"
+    value: "Rayon par_iter"
+  - label: "Weight format"
+    value: "Gzip binary"
+  - label: "Frameworks"
+    value: "Zero (from scratch)"
 ---
 
 ## Parallel Batch Training with Rayon
 
-To achieve high throughput when training across millions of samples, I implemented a parallel mini-batch architecture powered by **Rayon**. The **train_batch** method delegates sample gradient calculations across available CPU threads using **par_iter()**. The partial gradients are synthesized concurrently with a custom map-reduce pattern using **zero_gradients** and **accumulate_gradients**, eliminating data races before applying the batch adjustments to the primary weights.
+To achieve high throughput when training across millions of samples, I implemented a parallel mini-batch architecture powered by **Rayon**. The **train_batch** method delegates sample gradient calculations across all available CPU threads using **par_iter()**. Partial gradients are synthesized concurrently with a custom map-reduce pattern using **zero_gradients** and **accumulate_gradients**, eliminating data races before applying the batch adjustments to the primary weights.
 
 ```rust
 pub fn train_batch(&mut self, batch: &[(&[f32], usize)], learning_rate: f32) {
@@ -30,9 +41,9 @@ pub fn train_batch(&mut self, batch: &[(&[f32], usize)], learning_rate: f32) {
 }
 ```
 
-## Manual Backpropagation & Gradient Descent
+## Manual Backpropagation and Gradient Descent
 
-Rather than relying on automatic differentiation libraries, I manually implemented backpropagation to directly update layer weights and biases. The **train** function executes a full forward pass, calculates output deltas against target classes, and propagates error signals backward through the hidden layer. It computes the activation derivative using **ReLU** and scales updates by the defined learning rate, maintaining complete mathematical transparency throughout the network.
+Rather than relying on automatic differentiation, I manually implemented backpropagation to update layer weights and biases. The **train** function executes a full forward pass, calculates output deltas against target classes, and propagates error signals backward through the hidden layer. It computes the activation derivative using **ReLU** and scales updates by the defined learning rate, maintaining complete mathematical transparency throughout the network.
 
 ```rust
 pub fn train(&mut self, input: &[f32], target_class: usize, learning_rate: f32) {
@@ -60,7 +71,7 @@ pub fn train(&mut self, input: &[f32], target_class: usize, learning_rate: f32) 
 
 ## Compressed Binary Model Persistence
 
-To maintain a minimal disk footprint and eliminate slow textual parsing (such as JSON or CSV), I built a custom binary serialization format using **flate2**. Floating-point weight matrices are converted to little-endian byte arrays (**to_le_bytes**) and streamed into a Gzip encoder. Upon initialization, **load_weights_compressed** decodes the stream directly back into **f32** primitives using slice conversions, ensuring rapid boot times even with large weight matrices.
+To avoid slow textual parsing (JSON or CSV) and keep the binary small, I built a custom serialization format using **flate2**. Floating-point weight matrices are converted to little-endian byte arrays (**to_le_bytes**) and streamed into a Gzip encoder. At load time, **load_weights_compressed** decodes the stream directly back into **f32** primitives via slice conversions, keeping boot time fast even for large weight matrices.
 
 ```rust
 fn load_weights_compressed(path: &str, rows: usize, cols: usize) -> Vec<Vec<f32>> {
@@ -88,6 +99,6 @@ fn load_weights_compressed(path: &str, rows: usize, cols: usize) -> Vec<Vec<f32>
 }
 ```
 
-## Technical Architecture & Performance
+## Architecture and Performance
 
-By eliminating heavy machine learning frameworks, this implementation delivers exceptional efficiency, consuming negligible memory overhead during execution. Training on generated shape datasets demonstrates how low-level memory control in Rust, paired with parallel CPU concurrency, enables high-performance AI training loops directly on standard hardware.
+By excluding heavy ML frameworks, the implementation runs with negligible memory overhead. Training on generated shape datasets shows that low-level memory control in Rust, combined with parallel CPU concurrency via Rayon, produces high-throughput training loops on standard hardware without GPU dependencies.

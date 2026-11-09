@@ -1,17 +1,19 @@
 ---
 title: Resource Monitor
 description: "A modern, lightweight system resource monitor built with Tauri, Rust, and Next.js."
-intro: "I developed this modern resource monitor to explore the high-performance capabilities of the Tauri framework and the Rust systems language. By combining a low-level Rust backend with a reactive Next.js frontend, I created a utility that provides real-time insights into CPU, GPU, and RAM usage with minimal overhead. The project served as a deep dive into cross-process communication and the challenges of hardware-level data collection across different operating systems."
+intro: "Resource Monitor displays real-time CPU, RAM, and NVIDIA GPU metrics in a desktop application. The Rust backend collects hardware data using the **sysinfo** and **nvml-wrapper** crates, exposes it through Tauri command handlers, and feeds a Next.js frontend that graphs the history with a custom SVG component. The compiled binary is roughly 5MB, compared to around 80MB for a comparable Electron application."
 repoLink: resource-monitor
 techStack: ["Rust", "TypeScript"]
 downloadLink: resource-monitor/releases/latest
 downloadText: If you want to try this app out for yourself, click on the download button and install the app using the MSI or EXE installer from GitHub.
 date: "2026-10-30"
+tier: project
+category: "Systems & Tools"
 ---
 
 ## Unified Data Collection Engine
 
-The core of the application is the **ResourceMonitor** struct, which orchestrates the collection of data from various system subsystems. It leverages the **sysinfo** crate for CPU and memory metrics and the **nvml-wrapper** for NVIDIA GPU telemetry. By consolidating these disparate sources into a single **collect_all_data** function, I ensured that the frontend receives a synchronized snapshot of the system state, complete with precise millisecond timestamps for accurate historical graphing.
+The **ResourceMonitor** struct owns a **sysinfo::System** instance for CPU and memory data and an **nvml-wrapper::Nvml** instance for GPU telemetry. Calling **collect_all_data** refreshes all subsystems in one pass and returns a single **ResourceData** snapshot with a millisecond timestamp, so the frontend can plot each reading at its exact collection time.
 
 ```rust
 impl ResourceMonitor {
@@ -43,7 +45,7 @@ impl ResourceMonitor {
 
 ## Cross-Process Command Bridge
 
-Tauri's security-first architecture requires a clear bridge between the frontend and backend. I implemented a series of **tauri::command** handlers that expose the **ResourceMonitor's** functionality to the TypeScript environment. By utilizing Tauri's **State** management system and **Mutex** locking, I ensured that data access is thread-safe and that the frontend can request specific data streams, such as just CPU or GPU metrics, to minimize unnecessary processing.
+Tauri exposes backend functionality through **tauri::command** functions. The **ResourceMonitor** is stored in Tauri's managed state behind a **Mutex**, which guarantees exclusive access when the frontend calls **get_all_resource_data** or **get_gpu_data**. The frontend can request only the data stream it needs, avoiding unnecessary work on polling intervals that do not require a full refresh.
 
 ```rust
 #[tauri::command]
@@ -62,7 +64,7 @@ fn get_gpu_data(monitor: State<SharedResourceMonitor>) -> GpuInfo {
 
 ## High-Performance SVG Graphing
 
-To visualize the system's performance history, I developed a custom **LineGraph** component in React. Instead of relying on heavy third-party graphing libraries, I built a lightweight **SVG** generator that renders data points on the fly. This component calculates the visual coordinates based on raw usage percentages and uses an optimized **polyline** for rendering. This approach ensures that the UI remains fluid and responsive even when displaying hundreds of data points per second.
+The **LineGraph** component generates SVG markup directly from raw usage percentages, without any third-party charting library. It maps each data point to an (x, y) coordinate within a fixed 450x200 viewport, then renders a **polyline** element. Grid lines at 0%, 25%, 50%, 75%, and 100% are drawn with dashed strokes. Because the SVG is computed inline, the component adds no bundle weight and renders without layout thrashing.
 
 ```typescript
 export default function LineGraph({dataPoints, label, upperRange = 100}: LineGraphInterface) {
@@ -93,6 +95,6 @@ export default function LineGraph({dataPoints, label, upperRange = 100}: LineGra
 }
 ```
 
-## Technical Impact and Optimization
+## Binary Size and Performance
 
-By choosing Tauri over traditional Electron-based solutions, I achieved a significantly lower memory footprint and a smaller final executable size (**~5MB** vs **~80MB**). The project taught me the importance of efficient data polling rates and the power of Rust for systems-level tasks. Future iterations will focus on adding support for individual CPU cores and multi-GPU configurations, further enhancing the tool's utility for power users.
+Choosing Tauri over Electron reduced the final installer from roughly 80MB to roughly 5MB. The Mutex-based state model keeps data collection on a single thread, avoiding race conditions during concurrent frontend polls. The polling interval is configurable per metric, so GPU data (which is slower to query via NVML) can be refreshed less frequently than CPU usage.

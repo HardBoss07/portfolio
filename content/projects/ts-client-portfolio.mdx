@@ -1,17 +1,19 @@
 ---
 title: Portfolio Leonie Bosshard
 description: "A professional, dynamic portfolio for a photography and design client, built with Next.js."
-intro: "I developed this professional portfolio for Leonie Bosshard, a photographer and graphic designer, to showcase her diverse body of work with high visual fidelity. Built with Next.js and TypeScript, the platform features a dynamic project management system, custom-built UI components for skill visualization, and a highly responsive design that prioritizes her artistic content. This project was an exercise in delivering a 'production-ready' product with a focus on client-specific branding and UX."
+intro: "This portfolio was built for Leonie Bosshard, a photographer and graphic designer, using Next.js and TypeScript. It features a strongly-typed project data layer, a custom SVG-based skill indicator component, Framer Motion entrance animations, and Next.js image optimization for fast loading of high-resolution photography."
 repoLink: leonie-bosshard-portfolio
 techStack: TypeScript
 liveDemoLink: leoniebosshard
 liveDemoText: You can explore the live portfolio to see her professional photography and design work in action.
 date: "2026-10-30"
+tier: project
+category: "Fullstack Web"
 ---
 
 ## Dynamic Project Engine
 
-The portfolio uses a strongly typed project engine to generate interactive project cards. By centralizing the project metadata in a **projects** array, the frontend can dynamically render diverse categories, ranging from **Graphic Design** to **Photography**, using a unified **ProjectCard** component. This architecture allows for effortless updates and ensures that new work can be added to the portfolio by simply updating a single configuration file.
+Project metadata is centralized in a strongly-typed **projects** array where each entry conforms to the **ProjectCardProps** interface. The frontend maps this array to **ProjectCard** components, so adding a new project or category requires editing one configuration object rather than modifying any component code.
 
 ```typescript
 // Centralized project metadata
@@ -39,7 +41,7 @@ export const projects: ProjectCardProps[] = [
 
 ## Custom Skill Visualization
 
-To display the client's proficiency in various tools, I built a custom **SkillIndicator** component. Instead of using standard progress bars, I designed a circular "speedometer" using **SVG** and **CSS transitions**. The component calculates the **stroke-dashoffset** based on the skill level (0-100), creating a smooth animated fill effect. It also includes an intelligent icon renderer that supports both standard images and custom SVG icons like **Figma** or **Adobe** branding.
+The **SkillIndicator** component renders a circular progress arc using an SVG **circle** with a computed **stroke-dashoffset**. Given a skill level from 0 to 100, it calculates the offset against the full circumference of the circle to produce the correct fill length. The component also handles both standard image icons and custom SVG branding assets for tools like Figma and Adobe.
 
 ```typescript
 const SkillIndicator: React.FC<Props> = ({ icon, skill }) => {
@@ -67,7 +69,7 @@ const SkillIndicator: React.FC<Props> = ({ icon, skill }) => {
 
 ## Modular and Responsive UI Components
 
-The site features a library of reusable UI components, such as the **Headshot** component, which leverages the **Tailwind cn utility** for dynamic styling. By passing parameters for corner roundness and additional classes, the component can adapt its appearance across different pages while maintaining a consistent base style. This modular approach significantly reduced code duplication and ensured a cohesive visual language throughout the entire application.
+Reusable components use the **cn** utility to merge conditional Tailwind classes with a consistent base style. The **Headshot** component, for example, accepts boolean props for each corner to switch between full-radius and standard rounded styling, letting the same component appear differently across pages without duplicating CSS.
 
 ```typescript
 const Headshot = ({ topLeft, topRight, bottomLeft, bottomRight, className }: Props) => {
@@ -86,4 +88,4 @@ const Headshot = ({ topLeft, topRight, bottomLeft, bottomRight, className }: Pro
 
 ## Technical Implementation Details
 
-The project utilizes **Next.js's** image optimization for fast loading times and **Framer Motion** for subtle entrance animations. By strictly typing all components and data structures with **TypeScript**, I ensured a highly stable codebase that was easy to hand over to the client. The final product is a high-performance, SEO-friendly portfolio that effectively bridges the gap between artistic expression and technical excellence.
+**Next.js** image optimization handles format conversion and lazy loading for the photography-heavy pages. **Framer Motion** provides entrance animations on section mounts. All components and data structures are strictly typed with **TypeScript**, which kept the handover to the client low-friction by making the codebase self-documenting.

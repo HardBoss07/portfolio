@@ -1,15 +1,26 @@
 ---
 title: Serverless Runner
 description: "A high-performance, distributed serverless execution engine built with Rust, Wasmtime, and Kubernetes."
-intro: "I built this high-performance serverless execution engine to explore the boundaries of low-latency virtualization and distributed systems. By leveraging WebAssembly for sandboxing and implementing advanced patterns like async micro-batching and module caching, the system achieves over 15,000 requests per second in a Kubernetes environment."
+intro: "A WebAssembly-based serverless execution engine built in Rust. The system sandboxes user functions via Wasmtime with 64MB memory caps and 100M-instruction fuel limits, decouples database writes through async micro-batching over tokio channels, and eliminates cold starts with a DashMap module cache. Deployed to a 32-replica Kubernetes cluster, it reaches 14,972 RPS at a P99 latency of 31.5ms."
 repoLink: serverless-runner
 techStack: ["Rust", "Kubernetes"]
 date: "2026-10-30"
+tier: flagship
+category: "Systems & Tools"
+metrics:
+  - label: "Peak RPS"
+    value: "14,972"
+  - label: "P99 Latency"
+    value: "31.5ms"
+  - label: "Memory Cap"
+    value: "64 MB"
+  - label: "Fuel Limit"
+    value: "100M instr."
 ---
 
 ## Wasm Execution Engine
 
-The core of the platform is a secure, sandboxed execution environment powered by **Wasmtime**. To prevent malicious or runaway code from affecting the host, I implemented strict resource limits, including memory caps (**64MB**) and fuel-based instruction metering (**100M instructions**). The use of memory pipes for **stdin** and **stdout** ensures that communication between the host and the guest is entirely in-memory, minimizing I/O overhead.
+The core of the platform is a secure, sandboxed execution environment powered by **Wasmtime**. To prevent malicious or runaway code from affecting the host, I implemented strict resource limits: memory caps at **64MB** and fuel-based instruction metering at **100M instructions**. Memory pipes for **stdin** and **stdout** keep all host-guest communication in-memory, eliminating I/O round-trips.
 
 ```rust
 pub async fn run_wasm(engine: &Engine, module: Module, input: Vec<u8>) -> AppResult<(i32, String)> {
@@ -44,7 +55,7 @@ pub async fn run_wasm(engine: &Engine, module: Module, input: Vec<u8>) -> AppRes
 
 ## Async Micro-Batching
 
-Database persistence is often the hardest bottleneck in high-throughput systems. To overcome this, I decoupled the request path from the database write. Each execution result is dropped into a **tokio::sync::mpsc** channel. A background worker then aggregates these results and flushes them in batches using the PostgreSQL **UNNEST** operator. This allows the system to insert hundreds of records in a single round-trip, drastically reducing the transaction overhead.
+Database persistence is frequently the bottleneck in high-throughput systems. To decouple the request path from the database write, each execution result is dropped into a **tokio::sync::mpsc** channel. A background worker aggregates these results and flushes them in batches using the PostgreSQL **UNNEST** operator, inserting hundreds of records in a single round-trip and cutting transaction overhead significantly.
 
 ```rust
 async fn flush_batch(pool: &PgPool, batch: &mut Vec<DbMessage>) {
@@ -70,7 +81,7 @@ async fn flush_batch(pool: &PgPool, batch: &mut Vec<DbMessage>) {
 
 ## Module Caching
 
-To eliminate the "Cold Start" problem common in serverless platforms, I implemented a global module cache using **DashMap**. Instead of re-compiling Wasm binaries for every request, which can take 50ms or more, the compiled **wasmtime::Module** is stored in memory. This reduces the instantiation overhead to less than 1ms, transforming a CPU-intensive compilation step into a simple hash map lookup.
+To eliminate the cold-start penalty common in serverless platforms, I implemented a global module cache using **DashMap**. Re-compiling a Wasm binary on each request costs 50ms or more. Storing the compiled **wasmtime::Module** in memory reduces instantiation to under 1ms, turning a CPU-intensive compilation step into a hash map lookup.
 
 ```rust
 pub struct AppState {
@@ -92,4 +103,4 @@ let module = if let Some(m) = state.module_cache.get(&function_name) {
 
 ## Performance Results
 
-The final architecture was deployed to a Kubernetes cluster with 32 replicas of the runner service and a sharded PostgreSQL backend. Through intensive benchmarking with **oha**, the system reached a peak throughput of **14,972 RPS** with a P99 latency of only **31.5ms**. This represents a 90x improvement over the initial baseline, demonstrating the power of combining Rust's safety and performance with modern distributed system patterns.
+The final architecture was deployed to a Kubernetes cluster with 32 replicas of the runner service and a sharded PostgreSQL backend. Benchmarked with **oha**, the system reached a peak throughput of **14,972 RPS** with a P99 latency of **31.5ms**. That is a 90x improvement over the initial single-process baseline.

@@ -1,17 +1,19 @@
 ---
 title: Valentine's Card
 description: "An interactive digital Valentine's card showcasing advanced CSS animations and styling."
-intro: "I created this interactive Valentine's Day card to push the boundaries of creative CSS and micro-interactions. The project features a custom-styled heart, a procedurally drawn arrow, and a synchronized animation sequence that reveals a hidden letter. It served as a practical exercise in managing complex animation states and leveraging modern CSS properties like clip-path and pseudo-elements for asset-free graphics."
+intro: "This project builds an interactive reveal sequence using CSS keyframe animations, pseudo-element graphics, and a single JavaScript click handler registered with **{ once: true }**. The heart shape, arrow, and letter are all rendered without image assets, using CSS geometry and clip-path alone."
 repoLink: A-SURPRISE-FOR-YOU
 techStack: ["CSS", "HTML", "JavaScript"]
 liveDemoLink: valentines
 liveDemoText: You can experience the surprise yourself by clicking the button below. Once redirected, interact with the heart to trigger the reveal sequence.
 date: "2026-10-30"
+tier: archive
+category: "Experiments"
 ---
 
 ## Procedural Heart Styling
 
-The heart is constructed entirely through CSS, avoiding external images for maximum performance and scalability. It uses the **:before** and **:after** pseudo-elements to create two overlapping circles atop a rotated square base. By applying a heavy **box-shadow** with a deep pink hue (**#f20044**), I achieved a soft glow effect that adds depth and a "lit from within" appearance to the UI.
+The heart shape is built from a single **div** rotated -45 degrees, with **:before** and **:after** pseudo-elements forming the two rounded lobes via **border-radius: 50%**. Each pseudo-element has a heavy **box-shadow** in deep pink (**#f20044**) to produce a soft glow, adding depth without any image or filter layer.
 
 ```css
 .heart {
@@ -49,7 +51,7 @@ The heart is constructed entirely through CSS, avoiding external images for maxi
 
 ## Synchronized Animation Sequence
 
-The interaction is driven by a carefully timed sequence of **CSS Keyframes**. When the user clicks the heart, the arrow shoots from the edge of the screen, hitting the heart and triggering a scaling animation. I used **animation-delay** and **forwards** fill modes to ensure each stage of the reveal, from the arrow impact to the letter fading in, feels intentional and fluid.
+The reveal uses two CSS **@keyframes** definitions timed with **animation-delay**. The arrow travels across the viewport via a **translate** from off-screen right to center, landing on the heart. The heart scale animation starts 1 second later, coinciding with the arrow's arrival. Both animations use **forwards** fill mode to hold their final state.
 
 ```css
 @keyframes shoot-arrow {
@@ -84,7 +86,7 @@ The interaction is driven by a carefully timed sequence of **CSS Keyframes**. Wh
 
 ## Interactive Logic
 
-The JavaScript layer acts as the orchestrator for the visual timeline. It listens for the initial user interaction and applies CSS classes to trigger the animations in a specific order. To prevent the sequence from being interrupted or replayed incorrectly, the event listener is automatically removed after the first trigger, ensuring a polished, one-time "reveal" experience.
+The JavaScript layer applies CSS classes to trigger each animation stage in sequence. The event listener is registered with **{ once: true }**, so the handler removes itself after the first click and the sequence cannot be re-triggered mid-way through. Staggered **setTimeout** calls at 1000ms and 2000ms control when the letter and text fade in after the arrow lands.
 
 ```javascript
 heart.addEventListener(
@@ -112,4 +114,4 @@ heart.addEventListener(
 
 ## Creative Design Choices
 
-To enhance the emotional impact, I selected the **Pacifico** cursive font from Google Fonts, which complements the hand-drawn aesthetic of the **clip-path** arrow. The background uses a soft pink (**#ff94bf**) to maintain high contrast with the vibrant heart, while the responsive layout ensures the animations look consistent across mobile and desktop viewports. This project taught me the value of "motion as storytelling" in UI design.
+The arrow is drawn using **clip-path** to produce the arrowhead geometry without an image file. The **Pacifico** cursive font, loaded from Google Fonts, matches the hand-drawn character of the clip-path graphic. A soft pink background (**#ff94bf**) keeps the vibrant heart color readable, and the layout uses viewport units so the animation positions stay consistent across screen sizes.

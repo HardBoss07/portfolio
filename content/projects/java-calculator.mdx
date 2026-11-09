@@ -1,17 +1,19 @@
 ---
 title: Calculator
 description: "A semi-advanced calculator built with JavaFX and CSS, featuring custom calculation logic and theme support."
-intro: "I developed this calculator application using JavaFX to create a polished, modern desktop utility. Beyond basic arithmetic, the project implements a custom parsing engine capable of handling operator precedence (BODMAS/PEMDAS) and features a dynamic UI with support for light and dark themes. This project was an exercise in bridging complex backend logic with a responsive, user-friendly graphical interface."
+intro: "This JavaFX calculator implements a two-pass BODMAS parser for multi-operator expressions, real-time stylesheet swapping for light and dark themes, and a HashMap-driven operator-to-button mapping. The project uses Maven for dependency management, FXML for structure, and external CSS for all styling."
 repoLink: Simple-Java-Calculator
 techStack: ["Java", "CSS"]
 videoYoutubeId: 8ZWF9i-qoWk
 downloadLink: Simple-Java-Calculator/tree/master/out/artifacts/Calculator_jar
 date: "2026-10-30"
+tier: archive
+category: "Experiments"
 ---
 
 ## Dynamic UI and Theme Management
 
-The user interface is built using **JavaFX** and styled with **CSS** to achieve a modern aesthetic. I implemented a robust theme-switching mechanism that allows users to toggle between light and dark modes in real-time. This is achieved by dynamically swapping stylesheet references and updating icon assets without requiring an application restart. The layout uses a **VBox** and **GridPane** architecture to ensure responsiveness across different window sizes.
+The UI is composed of a **VBox** and **GridPane** layout defined in FXML. Theme switching works by clearing the scene's stylesheet list and adding the replacement CSS file at runtime, so the change takes effect immediately without restarting the application. The icon assets for the toggle button swap in the same action handler.
 
 ```java
 // Simplified Theme Toggle Logic
@@ -32,7 +34,7 @@ themeToggleBtn.setOnAction(e -> {
 
 ## Operator Precedence Logic
 
-The core calculation engine is designed to handle multi-step equations by respecting standard mathematical precedence. Instead of a simple sequential evaluator, I implemented a two-pass algorithm. The first pass handles high-precedence operations (**Multiplication** and **Division**), while the second pass processes **Addition** and **Subtraction**. This ensures that an expression like **2 + 3 \* 4** correctly evaluates to **14** rather than **20**.
+The expression evaluator uses a two-pass algorithm to enforce BODMAS precedence. The first pass scans the token array for **\*** and **/**, evaluates each operation in place, and collapses the array. The second pass then handles **+** and **-** on the reduced array. This produces correct results for expressions like `2 + 3 * 4` (14, not 20) without building a full parse tree.
 
 ```java
 public void calculateAll() {
@@ -66,7 +68,7 @@ public void calculateAll() {
 
 ## State-Driven Event Handling
 
-To manage complex user interactions like negation, undo operations, and chained calculations, I used a state-driven approach. Each button interaction updates a central **Calculator** state object, which then triggers a UI refresh. I mapped operator buttons to their respective symbols using a **HashMap**, reducing boilerplate code and making the application's action-dispatching logic more maintainable and extensible.
+Operator buttons are registered through a **HashMap<Button, String>** that maps each button reference to its operator symbol. A single **forEach** call attaches the same action handler to all entries, keeping the event registration code compact. The handler updates the central **Calculator** state object and refreshes the equation display label.
 
 ```java
 // Operator Action Mapping
@@ -92,4 +94,4 @@ operatorMap.forEach((btn, op) ->
 
 ## Technical Implementation Details
 
-The application leverages **Maven** for dependency management and follows a clean MVC-lite architecture. I utilized **FXML** for the structural layout while maintaining all styling in external **CSS** files to ensure a clear separation of concerns. This project provided deep insights into **JavaFX event loops**, **regular expression parsing**, and the challenges of building a reliable, stateful desktop application.
+Maven manages the build lifecycle and artifact packaging. FXML defines the layout structure while all visual styling lives in external CSS files, keeping markup and presentation separate. The JavaFX event loop, regex-based input validation, and stateful desktop lifecycle were the main areas explored during development.

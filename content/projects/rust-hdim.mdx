@@ -1,18 +1,29 @@
 ---
 title: High Definition Image Manipulator
 description: "A modular TUI image manipulator built in Rust, featuring TrueColor half-block rendering and non-destructive editing."
-intro: "I built HDIM (High Definition Image Manipulator) to bring a modern, non-destructive image editing experience directly to the terminal. Built in Rust using Ratatui, the application leverages 24-bit TrueColor half-block rendering to display high-detail image previews in terminal viewports while supporting real-time perceptual color adjustments, EXIF metadata extraction, and a complete undo/redo history stack."
+intro: "HDIM (High Definition Image Manipulator) brings non-destructive image editing to the terminal. Built in Rust with Ratatui, it uses 24-bit TrueColor half-block character rendering to display high-detail image previews in standard terminal viewports. The editor supports real-time perceptual color adjustments via the Lch color space, EXIF metadata extraction, and a full undo/redo history stack backed by Arc-wrapped image state to avoid deep copies."
 repoLink: hdim
 techStack: Rust
 downloadLink: hdim/releases/latest
-downloadText: If you want to try this app out for yourself, click on the download button and install hdim.rar from GitHub, extract the .rar file and run the hdim executable. Alternatively you can use "cargo install hdim".
+downloadText: Click the download button and install hdim.rar from GitHub, extract the .rar file, and run the hdim executable. Alternatively, install via "cargo install hdim".
 videoYoutubeId: dNTGbeN_rj0
 date: "2026-10-30"
+tier: flagship
+category: "Systems & Tools"
+metrics:
+  - label: "Rendering"
+    value: "TrueColor half-block"
+  - label: "Color space"
+    value: "Lch perceptual"
+  - label: "Crates"
+    value: "3 (core/render/tui)"
+  - label: "History"
+    value: "Arc-backed undo stack"
 ---
 
-## Half-Block Viewport Mapping & Color Sampling
+## Half-Block Viewport Mapping and Color Sampling
 
-To render detailed images within standard terminal constraints, HDIM maps each terminal character cell to two vertically stacked pixels using half-block characters (**▀** / **▄**). The **View** struct calculates scale ratios between source image pixels and terminal rows, while **map_to_source** locates the top and bottom half-block regions. The **get_average_rgb** function then calculates the mean RGB color for each region to deliver smooth downscaling across dynamic terminal grid sizes.
+To render detailed images within standard terminal constraints, HDIM maps each terminal character cell to two vertically stacked pixels using half-block characters (**▀** and **▄**). The **View** struct calculates scale ratios between source image pixels and terminal rows, while **map_to_source** locates the top and bottom half-block regions. The **get_average_rgb** function calculates the mean RGB color for each region to produce smooth downscaling across dynamic terminal grid sizes.
 
 ```rust
 pub fn map_to_source(&self, x: u32, y: u32, x_ratio: f32, y_ratio: f32) -> (u32, u32, u32) {
@@ -62,7 +73,7 @@ pub fn get_average_rgb(
 
 ## Perceptually Uniform Color Adjustments
 
-Instead of performing naive RGB arithmetic which can cause color clipping, image processing functions convert pixels into perceptual color spaces like **Lch** using the **palette** crate. The **apply_brightness** function transforms RGB channels into Lch representations, modifies the lightness (**l**) channel uniformly within valid bounds **[0, 100]**, and converts the result back to sRGB to ensure natural contrast shifts during editing.
+Naive RGB arithmetic causes color clipping artifacts. Image processing functions instead convert pixels into the perceptual **Lch** color space using the **palette** crate. The **apply_brightness** function modifies only the lightness (**l**) channel within its valid range **[0, 100]** before converting back to sRGB, producing natural contrast shifts without channel saturation.
 
 ```rust
 pub fn apply_brightness(image: &DynamicImage, value: f32) -> DynamicImage {
@@ -95,7 +106,7 @@ pub fn apply_brightness(image: &DynamicImage, value: f32) -> DynamicImage {
 
 ## Non-Destructive Undo/Redo State Stack
 
-To support full non-destructive editing, HDIM encapsulates image transformations inside a **History** state manager. Image data is wrapped in atomic reference-counted smart pointers using DynamicImage to eliminate unnecessary deep copying during state pushes. When a user records a new adjustment after undoing, the stack automatically truncates future states before appending the new state.
+HDIM encapsulates image transformations inside a **History** state manager. Image data is stored as atomic reference-counted smart pointers (**Arc<DynamicImage>**) to avoid unnecessary deep copies when pushing new states. When a user records a new adjustment after undoing, the stack truncates future states before appending the new one.
 
 ```rust
 impl History {
@@ -133,4 +144,4 @@ impl History {
 
 ## Modular Crate Architecture
 
-By decoupling core image mathematics (**hdim-core**), rendering math (**hdim-render**), and terminal UI layout (**hdim-tui**), HDIM achieves clear separation of concerns across a multi-crate workspace. The design ensures high terminal responsiveness while giving users granular control over metadata, image spatial transformations, and non-destructive image adjustments directly from their terminal.
+HDIM is split across three crates in a Cargo workspace: **hdim-core** handles image math and color transformations, **hdim-render** owns the half-block viewport mapping, and **hdim-tui** manages the Ratatui layout and event loop. This separation keeps terminal responsiveness isolated from compute-heavy processing and allows each crate to be tested independently.
