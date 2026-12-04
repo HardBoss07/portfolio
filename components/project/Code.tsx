@@ -2,6 +2,7 @@
 
 import { Light as SyntaxHighlighter } from 'react-syntax-highlighter';
 import tsx from 'react-syntax-highlighter/dist/esm/languages/hljs/typescript';
+import js from 'react-syntax-highlighter/dist/esm/languages/hljs/javascript';
 import java from 'react-syntax-highlighter/dist/esm/languages/hljs/java';
 import rust from 'react-syntax-highlighter/dist/esm/languages/hljs/rust';
 import cpp from 'react-syntax-highlighter/dist/esm/languages/hljs/cpp';
@@ -12,6 +13,8 @@ import { rainbow as style } from 'react-syntax-highlighter/dist/esm/styles/hljs'
 // Register necessary languages
 SyntaxHighlighter.registerLanguage('typescript', tsx);
 SyntaxHighlighter.registerLanguage('tsx', tsx);
+SyntaxHighlighter.registerLanguage('javascript', js);
+SyntaxHighlighter.registerLanguage('js', js);
 SyntaxHighlighter.registerLanguage('java', java);
 SyntaxHighlighter.registerLanguage('rust', rust);
 SyntaxHighlighter.registerLanguage('cpp', cpp);
