@@ -1,5 +1,5 @@
 import ProjectTemplate from '@/components/project/ProjectTemplate';
-import { getProjectBySlug } from '@/lib/projects';
+import { getAllProjects, getProjectBySlug } from '@/lib/projects';
 import { notFound } from 'next/navigation';
 import { MDXRemote } from 'next-mdx-remote/rsc';
 import type { Metadata } from 'next';
@@ -7,6 +7,15 @@ import dynamic from 'next/dynamic';
 
 interface PageProps {
   params: Promise<{ slug: string }>;
+}
+
+export const dynamicParams = false;
+
+export async function generateStaticParams() {
+  const projects = await getAllProjects();
+  return projects.map((project) => ({
+    slug: project.slug,
+  }));
 }
 
 const Code = dynamic(() => import('@/components/project/Code'), {
