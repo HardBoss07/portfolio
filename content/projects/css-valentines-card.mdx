@@ -86,7 +86,7 @@ The reveal uses two CSS **@keyframes** definitions timed with **animation-delay*
 
 ## Interactive Logic
 
-The JavaScript layer applies CSS classes to trigger each animation stage in sequence. The event listener is registered with **{ once: true }**, so the handler removes itself after the first click and the sequence cannot be re-triggered mid-way through. Staggered **setTimeout** calls at 1000ms and 2000ms control when the letter and text fade in after the arrow lands.
+The JavaScript layer applies CSS classes to trigger each animation stage in sequence. The event listener is registered with **`{ once: true }`**, so the handler removes itself after the first click and the sequence cannot be re-triggered mid-way through. Staggered **setTimeout** calls at 1000ms and 2000ms control when the letter and text fade in after the arrow lands.
 
 ```javascript
 heart.addEventListener(

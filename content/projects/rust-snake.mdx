@@ -81,7 +81,7 @@ fn run(&mut self) {
 
 ## Modeling the Snake with VecDeque
 
-The snake body is stored as a **VecDeque<[usize; 2]>**, which gives O(1) push to the front (new head) and O(1) pop from the back (remove tail). Movement is a push followed by a pop. Growth on cookie collection skips the pop, extending the deque by one segment per frame.
+The snake body is stored as a **`VecDeque<[usize; 2]>`**, which gives O(1) push to the front (new head) and O(1) pop from the back (remove tail). Movement is a push followed by a pop. Growth on cookie collection skips the pop, extending the deque by one segment per frame.
 
 ```rust
 struct Snake {

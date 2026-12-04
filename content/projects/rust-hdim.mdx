@@ -106,7 +106,7 @@ pub fn apply_brightness(image: &DynamicImage, value: f32) -> DynamicImage {
 
 ## Non-Destructive Undo/Redo State Stack
 
-HDIM encapsulates image transformations inside a **History** state manager. Image data is stored as atomic reference-counted smart pointers (**Arc<DynamicImage>**) to avoid unnecessary deep copies when pushing new states. When a user records a new adjustment after undoing, the stack truncates future states before appending the new one.
+HDIM encapsulates image transformations inside a **History** state manager. Image data is stored as atomic reference-counted smart pointers (**`Arc<DynamicImage>`**) to avoid unnecessary deep copies when pushing new states. When a user records a new adjustment after undoing, the stack truncates future states before appending the new one.
 
 ```rust
 impl History {

@@ -68,7 +68,7 @@ public void calculateAll() {
 
 ## State-Driven Event Handling
 
-Operator buttons are registered through a **HashMap<Button, String>** that maps each button reference to its operator symbol. A single **forEach** call attaches the same action handler to all entries, keeping the event registration code compact. The handler updates the central **Calculator** state object and refreshes the equation display label.
+Operator buttons are registered through a **`HashMap<Button, String>`** that maps each button reference to its operator symbol. A single **forEach** call attaches the same action handler to all entries, keeping the event registration code compact. The handler updates the central **Calculator** state object and refreshes the equation display label.
 
 ```java
 // Operator Action Mapping
